@@ -151,8 +151,6 @@ curl -s https://api.usehumanless.com/mcp \
 ## Plans
 
 - **Pay as you go:** $0.01 per email/TOTP identity from prepaid credits (top-ups from $20, no subscription)
-- **Builder:** $49/month, no per-identity charge
-- **Pro:** $199/month, higher rate limits
 - **SMS:** coming soon (dedicated receive-only US numbers)
 
 The current prices are at https://usehumanless.com/pricing.md.
