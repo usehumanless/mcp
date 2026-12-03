@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.usehumanless/humanless",
+  "title": "Humanless",
+  "description": "Verification inbox for E2E tests and agents: email OTPs, magic links and TOTP for apps you own.",
+  "version": "0.1.2",
+  "websiteUrl": "https://usehumanless.com",
+  "repository": {
+    "url": "https://github.com/usehumanless/mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://usehumanless.com/logo-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
+      "src": "https://usehumanless.com/logo.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.usehumanless.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Humanless API key as a Bearer token: \"Bearer hl_live_...\". Create one at https://api.usehumanless.com/app",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
