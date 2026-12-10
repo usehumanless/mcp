@@ -2,13 +2,15 @@
 
 # Humanless MCP server
 
-Humanless is a verification inbox for AI browser agents and end-to-end tests. Your agent or test creates a short-lived identity (an email address, a TOTP secret, or both). It enters those details into **your own app's** sign-up or login form, then waits for the code. Humanless parses the OTP or magic link out of the email and returns it as soon as it arrives. The wait is push-based, so there are no sleep loops and no polling. Receive-only US phone numbers for SMS are coming soon.
+**Run your agents unattended, even behind 2FA.** Humanless gets AI agents through sign-in codes without a human relaying them. Each account's code goes to a Humanless identity once: an **authenticator app** (TOTP), an **email inbox** the agent owns, or **SMS** from a number you own (Twilio/Telnyx webhook) or forwarded from a phone you control. Your agent calls one MCP tool, `wait_for_verification_code` or `get_totp_code`, and gets the parsed code or magic link in seconds. Optional human approval per code.
+
+Built for agents that log into portals on behalf of customers (payer portals, supplier portals, carrier portals, government sites) and for agents testing your own app's sign-up and login. No API key yet? Agents can start with a free sandbox key (`POST https://api.usehumanless.com/v1/sandbox/keys`) or sign their user up (`POST https://api.usehumanless.com/v1/signup/agent`).
 
 This repository holds the connection details for the hosted, remote MCP server. There is nothing to install.
 
 - **MCP endpoint:** `https://api.usehumanless.com/mcp`
 - **Transport:** Streamable HTTP, stateless (POST only; GET and DELETE return 405)
-- **Auth:** `Authorization: Bearer hl_live_...` (the same API key as the REST API)
+- **Auth:** OAuth sign-in in the browser (MCP clients that support it), or `Authorization: Bearer hl_live_...` (the same API key as the REST API)
 - **Get a key:** https://api.usehumanless.com/app
 - **Website:** https://usehumanless.com
 - **Registry name:** `com.usehumanless/humanless`
