@@ -21,7 +21,7 @@ This repository holds the connection details for the hosted, remote MCP server. 
 
 | Tool | What it does | Arguments | Annotations |
 | --- | --- | --- | --- |
-| `create_verification_identity` | Creates a disposable identity: an email address (`email`) and/or a TOTP secret to enroll as an authenticator app (`totp`). The `sms` channel (receive-only US number) is coming soon. | `channels` (array of `email`/`sms`/`totp`, 1 to 3 items, default `["email"]`), `ttl_seconds?`, `domain?` | not read-only, not destructive |
+| `create_verification_identity` | Creates a disposable identity: an email address (`email`) and/or a TOTP secret to enroll as an authenticator app (`totp`). The `sms` channel receives codes from a number you own (Twilio/Telnyx webhook) or forwarded from a phone you control; Humanless does not provide phone numbers. | `channels` (array of `email`/`sms`/`totp`, 1 to 3 items, default `["email"]`), `ttl_seconds?`, `domain?` | not read-only, not destructive |
 | `wait_for_verification_code` | Blocks until the next message for the identity arrives, then returns the extracted OTP and/or magic link. A timeout is not an error: call it again. Each message is returned once. | `identity_id`, `channel?` (`any`/`email`/`sms`, default `any`), `timeout_seconds?` (default 30, max 60), `since_unix_ms?` | not read-only, not destructive |
 | `get_totp_code` | Returns the current 6-digit TOTP code and how many seconds it stays valid. | `identity_id` | read-only |
 | `delete_verification_identity` | Deletes the identity. The address stops receiving mail. Safe to call more than once. | `identity_id` | destructive, idempotent |
@@ -153,7 +153,7 @@ curl -s https://api.usehumanless.com/mcp \
 ## Plans
 
 - **Pay as you go:** $0.01 per email/TOTP identity from prepaid credits (top-ups from $20, no subscription)
-- **SMS:** coming soon (dedicated receive-only US numbers)
+- **SMS:** from a number you own (Twilio/Telnyx webhook) or forwarded from a phone you control. Humanless does not provide phone numbers.
 
 The current prices are at https://usehumanless.com/pricing.md.
 
