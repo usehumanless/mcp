@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "humanless": {
+      "type": "http",
+      "url": "https://api.usehumanless.com/mcp"
+    }
+  }
+}
