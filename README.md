@@ -2,29 +2,33 @@
 
 # Humanless MCP server
 
-**Run your agents unattended, even behind 2FA.** Humanless gets AI agents through sign-in codes without a human relaying them. Each account's code goes to a Humanless identity once: an **authenticator app** (TOTP), an **email inbox** the agent owns, or **SMS** from a number you own (Twilio/Telnyx webhook) or forwarded from a phone you control. Your agent calls one MCP tool, `wait_for_verification_code` or `get_totp_code`, and gets the parsed code or magic link in seconds. Optional human approval per code.
-
-Built for agents that log into portals on behalf of customers (payer portals, supplier portals, carrier portals, government sites) and for agents testing your own app's sign-up and login. No API key yet? Agents can start with a free sandbox key (`POST https://api.usehumanless.com/v1/sandbox/keys`) or sign their user up (`POST https://api.usehumanless.com/v1/signup/agent`).
+**Your agents get past 2FA on your accounts — any site.** Give your agent its own authenticator, inbox and SMS codes (dedicated receive-only US numbers, or forwarded from a number you own) for the logins it uses: your AWS, Salesforce or Shopify admin, a bank, payer or supplier portal, the SaaS tools your team runs on. It gets the code in one call; you approve sensitive ones. Humanless parses the OTP or magic link and returns it as soon as it arrives. The wait is push-based, so there are no sleep loops and no polling. The same tools cover QA and E2E tests of your own sign-up, login and 2FA flows.
 
 This repository holds the connection details for the hosted, remote MCP server. There is nothing to install.
 
 - **MCP endpoint:** `https://api.usehumanless.com/mcp`
 - **Transport:** Streamable HTTP, stateless (POST only; GET and DELETE return 405)
-- **Auth:** OAuth sign-in in the browser (MCP clients that support it), or `Authorization: Bearer hl_live_...` (the same API key as the REST API)
-- **Get a key:** https://api.usehumanless.com/app
-- **Website:** https://usehumanless.com
+- **Auth:** `Authorization: Bearer hl_live_...` (the same API key as the REST API)
+- **Get a key:** https://app.usehumanless.com/?utm_source=gh-mcp&utm_medium=readme
+- **Website:** https://usehumanless.com/?utm_source=gh-mcp&utm_medium=readme
 - **Registry name:** `com.usehumanless/humanless`
 
-> **Use policy.** Use Humanless only with apps and services that you own or are authorized to test. Typical uses are QA and E2E testing of your sign-up, login and 2FA flows, and agents that operate on your own products. Do not use it to create accounts on, or get around verification on, third-party services. See the [Terms](https://usehumanless.com/terms).
+> **Use policy.** Use Humanless only with accounts you own or are authorized to use: logins you (or your organization or client) hold, and test accounts on apps you build. Do not use it to create accounts in bulk, to sign in to accounts that aren't yours, or to get around a site's verification or fraud controls. See the [Terms](https://usehumanless.com/terms).
 
 ## Tools
 
 | Tool | What it does | Arguments | Annotations |
 | --- | --- | --- | --- |
-| `create_verification_identity` | Creates a disposable identity: an email address (`email`) and/or a TOTP secret to enroll as an authenticator app (`totp`). The `sms` channel receives codes from a number you own (Twilio/Telnyx webhook) or forwarded from a phone you control; Humanless does not provide phone numbers. | `channels` (array of `email`/`sms`/`totp`, 1 to 3 items, default `["email"]`), `ttl_seconds?`, `domain?` | not read-only, not destructive |
+| `create_verification_identity` | Creates a disposable or persistent identity: an email address (`email`), a TOTP secret to enroll as an authenticator app (`totp`), and/or a dedicated receive-only US SMS number (`sms`). | `channels` (array of `email`/`sms`/`totp`, 1 to 3 items, default `["email"]`), `ttl_seconds?`, `domain?` | not read-only, not destructive |
 | `wait_for_verification_code` | Blocks until the next message for the identity arrives, then returns the extracted OTP and/or magic link. A timeout is not an error: call it again. Each message is returned once. | `identity_id`, `channel?` (`any`/`email`/`sms`, default `any`), `timeout_seconds?` (default 30, max 60), `since_unix_ms?` | not read-only, not destructive |
 | `get_totp_code` | Returns the current 6-digit TOTP code and how many seconds it stays valid. | `identity_id` | read-only |
-| `delete_verification_identity` | Deletes the identity. The address stops receiving mail. Safe to call more than once. | `identity_id` | destructive, idempotent |
+| `delete_verification_identity` | Deletes the identity. The address stops receiving mail and the identity no longer counts toward the plan's active-identity limit. Safe to call more than once. | `identity_id` | destructive, idempotent |
+| `list_identities` | Lists the identities this key can use (scoped agent keys: only theirs). | `include_ended?`, `limit?`, `cursor?` | read-only |
+| `enroll_authenticator` | Imports a site's existing TOTP authenticator (its 2FA QR code or setup key) onto an identity and returns the current code. | `identity_id`, one of `otpauth_uri` / `secret` / `qr_image` | not read-only |
+| `get_authenticator_code` | Current code of an imported authenticator. | `identity_id`, `authenticator_id` or `issuer` | read-only |
+| `list_authenticators` | The identity's authenticators (never secrets). | `identity_id` | read-only |
+| `store_backup_codes` / `use_backup_code` | Store a site's recovery codes; hand out one unused code. | `identity_id`, `authenticator_id`, `codes` | not read-only |
+| `revoke_authenticator` | Revokes an imported authenticator. | `identity_id`, `authenticator_id` | destructive |
 
 Typical flow: `create_verification_identity`, then fill in and submit your app's form, then `wait_for_verification_code`, then enter the code or open the link. Call `get_totp_code` if the flow enrolls 2FA, and `delete_verification_identity` when you are done.
 
@@ -152,8 +156,15 @@ curl -s https://api.usehumanless.com/mcp \
 
 ## Plans
 
-- **Pay as you go:** $0.01 per email/TOTP identity from prepaid credits (top-ups from $20, no subscription)
-- **SMS:** from a number you own (Twilio/Telnyx webhook) or forwarded from a phone you control. Humanless does not provide phone numbers.
+- **Free tier:** 25 email or TOTP identities/month, 2 active at once (verified email, no card)
+- **Pay as you go:** $0.06 per identity and $0.75 per 1,000 emails received, from prepaid credits (top-ups from $10, no subscription)
+- **Starter** $17/month ($14 billed annually): 10 identities active at once, 10,000 emails/month
+- **Team** $59/month ($49 billed annually): 50 active, 50,000 emails/month, per-agent scoped keys, audit log, own email domain (set up with us)
+- **Scale** $169/month ($139 billed annually): 250 active, 250,000 emails/month, priority support
+- **Enterprise** from $5,000/year: hello@usehumanless.com
+- **SMS numbers (live):** dedicated receive-only US numbers at $5 per number per 30 days + $0.10 per received SMS from credits, or SMS Builder $49/month (1 number + 500 SMS) / Pro $199/month (5 numbers + 2,500 SMS), or forward SMS from a number you own.
+
+Try it free with a demo sandbox key: `POST https://api.usehumanless.com/v1/sandbox/keys` (no account).
 
 The current prices are at https://usehumanless.com/pricing.md.
 
