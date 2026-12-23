@@ -2,9 +2,9 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.usehumanless/humanless",
   "title": "Humanless",
-  "description": "Your agents get past 2FA on your accounts, any site: authenticator, email and SMS codes.",
-  "version": "0.1.5",
-  "websiteUrl": "https://usehumanless.com/?utm_source=mcp-registry&utm_medium=directory",
+  "description": "Agent sign-in with email, SMS, TOTP and passkeys. Require owner approval for incoming codes.",
+  "version": "0.1.6",
+  "websiteUrl": "https://usehumanless.com/docs/mcp?utm_source=mcp-registry&utm_medium=directory",
   "repository": {
     "url": "https://github.com/usehumanless/mcp",
     "source": "github"
