@@ -2,7 +2,11 @@
 
 # Humanless MCP server
 
-**Your agents get past 2FA on your accounts — any site.** Give your agent its own authenticator, inbox and SMS codes (dedicated receive-only US numbers, or forwarded from a number you own) for the logins it uses: your AWS, Salesforce or Shopify admin, a bank, payer or supplier portal, the SaaS tools your team runs on. It gets the code in one call; you approve sensitive ones. Humanless parses the OTP or magic link and returns it as soon as it arrives. The wait is push-based, so there are no sleep loops and no polling. The same tools cover QA and E2E tests of your own sign-up, login and 2FA flows.
+Give an agent an identity for accounts you authorize. Humanless supports email, inbound SMS, TOTP authenticators and passkeys. You can require owner approval before releasing incoming codes or sign-in links.
+
+**Example:** An agent downloads invoices from a supplier portal each morning. If the portal asks for a fresh email code, the owner can review the request before the job continues. A denied or expired request stops the job.
+
+[Connect your MCP client](https://usehumanless.com/docs/mcp?utm_source=github-mcp&utm_medium=readme) · [Set up owner approval](https://usehumanless.com/docs/approvals) · [Check passkey support](https://usehumanless.com/docs/passkeys)
 
 This repository holds the connection details for the hosted, remote MCP server. There is nothing to install.
 
@@ -29,6 +33,8 @@ This repository holds the connection details for the hosted, remote MCP server. 
 | `list_authenticators` | The identity's authenticators (never secrets). | `identity_id` | read-only |
 | `store_backup_codes` / `use_backup_code` | Store a site's recovery codes; hand out one unused code. | `identity_id`, `authenticator_id`, `codes` | not read-only |
 | `revoke_authenticator` | Revokes an imported authenticator. | `identity_id`, `authenticator_id` | destructive |
+
+For approved browser workflows, the [passkey tools](https://usehumanless.com/docs/passkeys) include `list_passkeys`, `register_passkey`, `use_passkey` and `delete_passkey`. A browser integration must handle the site's WebAuthn ceremony. The private key stays with Humanless.
 
 Typical flow: `create_verification_identity`, then fill in and submit your app's form, then `wait_for_verification_code`, then enter the code or open the link. Call `get_totp_code` if the flow enrolls 2FA, and `delete_verification_identity` when you are done.
 
